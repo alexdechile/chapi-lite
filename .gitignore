@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .env
+
+# Reportes generados
+data/reports/*.pdf
