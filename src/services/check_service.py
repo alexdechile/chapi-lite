@@ -1,24 +1,30 @@
-"""Servicio de checks: stub para el MVP."""
+"""Servicio de checks: orquesta fuentes y scoring (MVP)."""
+
+from src.models import Check, CheckData, Score
+from src.scoring import ScoringConfig, compute_score, merge_resultados
+from src.sources.base import SourceAdapter
+from src.sources.mock_source import MockSource
+
+_sources: list[SourceAdapter] = [MockSource()]
 
 
-def run_check(rut: str, name: str) -> dict:
-    # TODO: integrar fuentes reales (SII, Poder Judicial, etc.)
-    return {
-        "id": "stub",
-        "rut": rut,
-        "name": name,
-        "data": {
-            "causas_penales_count": 0,
-            "causas_penales_rut_match_count": 0,
-            "causas_penales_name_match_count": 0,
-            "causas_civiles_count": 0,
-            "causas_laborales_count": 0,
-            "causas_sindicales_count": 0,
-            "international_sanctions_count": 0,
-            "pep": False,
-        },
-        "created_at": "2026-12-01T00:00:00Z",
-        "score": {"value": 0.0, "label": "low"},
-        "pdf_report_url": None,
-        "ai_summary": "",
-    }
+def set_fuentes(fuentes: list[SourceAdapter]) -> None:
+    global _sources
+    _sources = fuentes
+
+
+def run_check(rut: str, name: str) -> Check:
+    resultados = [s.consultar(rut) for s in _sources]
+    data = merge_resultados(resultados)
+    score: Score = compute_score(data)  # type: ignore[assignment]
+
+    return Check(
+        id="stub",
+        rut=rut,
+        name=name,
+        data=data,
+        created_at="2026-12-01T00:00:00Z",
+        score=score,  # type: ignore[arg-type]
+        pdf_report_url=None,
+        ai_summary="",
+    )
