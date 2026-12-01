@@ -6,8 +6,9 @@ from src.services.pdf_service import generate_check_pdf
 from src.services.store import store
 from src.sources.base import SourceAdapter
 from src.sources.mock_source import MockSource
+from src.sources.sanciones import SancionesSource
 
-_sources: list[SourceAdapter] = [MockSource()]
+_sources: list[SourceAdapter] = [MockSource(), SancionesSource()]
 
 
 def set_fuentes(fuentes: list[SourceAdapter]) -> None:
