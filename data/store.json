@@ -5,7 +5,7 @@
       "rut": "22222222-2",
       "name": "Nombre Apellido",
       "data": {
-        "causas_penales_count": 2,
+        "causas_penales_count": 5,
         "causas_penales_rut_match_count": 0,
         "causas_penales_name_match_count": 0,
         "causas_civiles_count": 3,
