@@ -2,7 +2,8 @@
 
 from fastapi import FastAPI
 
-from src.routers.check import router
+from src.routers.check import router as check_router
+from src.routers.identity import router as identity_router
 
 app = FastAPI(title="chapi-lite")
 
@@ -12,4 +13,5 @@ async def health():
     return {"status": "ok"}
 
 
-app.include_router(router)
+app.include_router(check_router)
+app.include_router(identity_router)

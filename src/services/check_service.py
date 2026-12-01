@@ -1,10 +1,9 @@
-"""Servicio de checks: orquesta fuentes, scoring y PDF (MVP)."""
-
-from pathlib import Path
+"""Servicio de checks: orquesta fuentes, scoring, PDF y persistencia (MVP)."""
 
 from src.models import Check, CheckData, Score
 from src.scoring import ScoringConfig, compute_score, merge_resultados
 from src.services.pdf_service import generate_check_pdf
+from src.services.store import store
 from src.sources.base import SourceAdapter
 from src.sources.mock_source import MockSource
 
@@ -34,5 +33,7 @@ def run_check(rut: str, name: str) -> Check:
 
     pdf_path = generate_check_pdf(check)
     check.pdf_report_url = pdf_path
+
+    store.save_check(check.model_dump(mode="json"))
 
     return check
