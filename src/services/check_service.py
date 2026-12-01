@@ -1,7 +1,10 @@
-"""Servicio de checks: orquesta fuentes y scoring (MVP)."""
+"""Servicio de checks: orquesta fuentes, scoring y PDF (MVP)."""
+
+from pathlib import Path
 
 from src.models import Check, CheckData, Score
 from src.scoring import ScoringConfig, compute_score, merge_resultados
+from src.services.pdf_service import generate_check_pdf
 from src.sources.base import SourceAdapter
 from src.sources.mock_source import MockSource
 
@@ -18,7 +21,7 @@ def run_check(rut: str, name: str) -> Check:
     data = merge_resultados(resultados)
     score: Score = compute_score(data)  # type: ignore[assignment]
 
-    return Check(
+    check = Check(
         id="stub",
         rut=rut,
         name=name,
@@ -28,3 +31,8 @@ def run_check(rut: str, name: str) -> Check:
         pdf_report_url=None,
         ai_summary="",
     )
+
+    pdf_path = generate_check_pdf(check)
+    check.pdf_report_url = pdf_path
+
+    return check
