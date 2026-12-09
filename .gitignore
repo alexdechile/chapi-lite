@@ -1,6 +1,12 @@
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 .env
 
-# Reportes generados
+# Datos y reportes generados en runtime
+data/store.json
+data/store.tmp
 data/reports/*.pdf
+data/*.sqlite
+data/*.db

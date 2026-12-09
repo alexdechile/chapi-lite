@@ -1,24 +1,23 @@
 # chapi-lite
 
-Réplica MVP de [Chapi](https://chapi.cl): plataforma chilena de compliance y verificación de antecedentes (KYC/KYB) por RUT.
+Herramienta interna en Python/FastAPI para evaluar **crédito a clientes y solvencia real de proveedores en Chile** por RUT.
+
+## Endpoints actuales
+
+- `GET /health` — estado del servicio.
+- `POST /api/check` — ejecuta una evaluación (`{"rut": "12345678-5", "name": "Cliente SpA"}`), genera ficha PDF y persiste el resultado.
+- `GET /api/check/{rut}` — consulta el último check guardado (solo lectura).
+- `POST /api/check/notes` — registra una nota interna de crédito/pago (`pago_ok`, `atraso`, `cheque_protestado`, `nota`).
+- `GET /api/check/{rut}/notes` — lista el historial interno del RUT.
+- `POST /api/name-to-rut` / `POST /api/rut-to-name` — directorio local nombre ↔ RUT.
 
 ## Estructura
 
-- `src/` — motor de checks, grafo de vínculos, scoring, workflows, API.
-- `data/` — datos de prueba, reportes, exports.
-- `docs/` — blueprint técnico y esquema de datos.
+- `src/utils/rut.py` — normalización y validación Módulo 11 de RUT chileno.
+- `src/sources/` — adaptadores de fuentes (`internal_notes`, `manual_links`, `pjud` desactivado por F5, `mock_source` opt-in con `CHAPI_USE_MOCK=1`).
+- `src/scoring.py` — motor de scoring de solvencia con trazabilidad por fuente.
+- `src/services/` — orquestación (`check_service`), PDF (`pdf_service`) y persistencia (`store`).
+- `src/graph.py` — grafo de vínculos persona/empresa y detección de conflictos.
+- `tests/` — suite de pruebas (`pytest`).
 
-## Fases del MVP (estimado)
-
-1. **Check por RUT** (~3 sem): ingest de fuentes + normalización + PDF.
-2. **Vínculos** (~4 sem): mallas familiares y societarias (grafo).
-3. **Operación** (~3 sem): alertas, workflows de aprobación, auditoría.
-4. **API/MCP** (~2 sem): REST + webhooks + integraciones (Buk/Talana/Rex+).
-
-## Stack sugerido
-
-FastAPI · PostgreSQL · Neo4j · Keycloak · Next.js · LangChain/LlamaIndex · WeasyPrint.
-
-## Legal
-
-Ley 21.595 (delitos económicos) · Ley 20.393 · Ley 19.628 (protección de datos).
+Ver estado detallado y próximos pasos en `alex.md`.

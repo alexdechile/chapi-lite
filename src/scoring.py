@@ -1,39 +1,45 @@
-"""Motor de scoring de riesgo (MVP).
+"""Motor de scoring de riesgo de crédito y solvencia (uso interno).
 
-Reglas configurables que convierten el raw de una fuente en un puntaje
-de 0.0 a 1.0 con etiqueta low / medium / high.
+Convierte señales de solvencia (procedimientos concursales, causas civiles/laborales,
+alertas internas de pago, multas) en un puntaje 0.0–1.0 con etiqueta
+low / medium / high / unknown.
 """
 
 from dataclasses import dataclass
 
-from src.models import CheckData
+from src.models import CheckData, Score, SourceStatus
 from src.sources.base import SourceResult
 
 
 @dataclass
 class ScoringConfig:
-    peso_causa_penal_rut: float = 0.35
-    peso_causa_penal_nombre: float = 0.20
-    peso_causa_civil: float = 0.10
-    peso_causa_laboral: float = 0.10
-    peso_causa_sindical: float = 0.05
-    peso_sancion_internacional: float = 0.40
-    peso_pep: float = 0.25
+    peso_concursal: float = 0.70
+    peso_alerta_interna: float = 0.35
+    peso_causa_civil: float = 0.20
+    peso_causa_laboral: float = 0.20
+    peso_multa_laboral: float = 0.15
+    peso_causa_penal: float = 0.25
     techo_low: float = 0.33
     techo_medium: float = 0.66
 
 
-def compute_score(data: CheckData, cfg: ScoringConfig | None = None) -> dict:
+def compute_score(
+    data: CheckData,
+    fuentes: list[SourceStatus] | None = None,
+    cfg: ScoringConfig | None = None,
+) -> Score:
     cfg = cfg or ScoringConfig()
 
+    if fuentes is not None and not any(f.status == "ok" for f in fuentes):
+        return Score(value=0.0, label="unknown")
+
     score = 0.0
-    score += data.causas_penales_rut_match_count * cfg.peso_causa_penal_rut
-    score += data.causas_penales_name_match_count * cfg.peso_causa_penal_nombre
+    score += data.procedimientos_concursales_count * cfg.peso_concursal
+    score += data.alertas_internas_count * cfg.peso_alerta_interna
     score += data.causas_civiles_count * cfg.peso_causa_civil
     score += data.causas_laborales_count * cfg.peso_causa_laboral
-    score += data.causas_sindicales_count * cfg.peso_causa_sindical
-    score += data.international_sanctions_count * cfg.peso_sancion_internacional
-    score += (1.0 if data.pep else 0.0) * cfg.peso_pep
+    score += data.multas_laborales_count * cfg.peso_multa_laboral
+    score += data.causas_penales_count * cfg.peso_causa_penal
 
     score = min(score, 1.0)
 
@@ -44,24 +50,37 @@ def compute_score(data: CheckData, cfg: ScoringConfig | None = None) -> dict:
     else:
         label = "high"
 
-    return {"value": round(score, 2), "label": label}
+    return Score(value=round(score, 2), label=label)
 
 
-def merge_resultados(fuentes: list[SourceResult]) -> CheckData:
-    """Agrega varias fuentes en un solo CheckData (sumando contadores)."""
-    return CheckData(
-        causas_penales_count=sum(f.causas_penales_count for f in fuentes),
-        causas_penales_rut_match_count=sum(
-            f.causas_penales_rut_match_count for f in fuentes
-        ),
-        causas_penales_name_match_count=sum(
-            f.causas_penales_name_match_count for f in fuentes
-        ),
-        causas_civiles_count=sum(f.causas_civiles_count for f in fuentes),
-        causas_laborales_count=sum(f.causas_laborales_count for f in fuentes),
-        causas_sindicales_count=sum(f.causas_sindicales_count for f in fuentes),
-        international_sanctions_count=sum(
-            f.internacional_sanciones_count for f in fuentes
-        ),
-        pep=any(f.pep for f in fuentes),
+def merge_resultados(resultados: list[SourceResult]) -> tuple[CheckData, list[SourceStatus]]:
+    """Agrega resultados de fuentes en CheckData + trazabilidad por fuente."""
+    ok_results = [r for r in resultados if r.status == "ok"]
+
+    sii_inicio = next((r.sii_inicio_actividades for r in ok_results if r.sii_inicio_actividades), None)
+    sii_rubro = next((r.sii_rubro for r in ok_results if r.sii_rubro), None)
+    sii_tramo = next((r.sii_tramo_ventas for r in ok_results if r.sii_tramo_ventas), None)
+
+    data = CheckData(
+        procedimientos_concursales_count=sum(r.procedimientos_concursales_count for r in ok_results),
+        causas_civiles_count=sum(r.causas_civiles_count for r in ok_results),
+        causas_laborales_count=sum(r.causas_laborales_count for r in ok_results),
+        causas_penales_count=sum(r.causas_penales_count for r in ok_results),
+        multas_laborales_count=sum(r.multas_laborales_count for r in ok_results),
+        alertas_internas_count=sum(r.alertas_internas_count for r in ok_results),
+        sii_inicio_actividades=sii_inicio,
+        sii_rubro=sii_rubro,
+        sii_tramo_ventas=sii_tramo,
     )
+
+    fuentes = [
+        SourceStatus(
+            nombre=r.nombre,
+            status=r.status,
+            detail=r.detail,
+            url_manual=r.url_manual,
+            checked_at=r.checked_at,
+        )
+        for r in resultados
+    ]
+    return data, fuentes

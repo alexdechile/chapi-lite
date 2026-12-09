@@ -1,39 +1,34 @@
-"""Adaptadores de fuentes de datos de antecedentes (MVP)."""
+"""Interfaz base para adaptadores de fuentes de solvencia y crédito."""
 
 from abc import ABC, abstractmethod
-from typing import List
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+
+from src.models import SourceStatusKind
 
 
+@dataclass
 class SourceResult:
     """Resultado normalizado de una fuente."""
 
-    def __init__(
-        self,
-        nombre: str,
-        causas_penales_count: int = 0,
-        causas_penales_rut_match_count: int = 0,
-        causas_penales_name_match_count: int = 0,
-        causas_civiles_count: int = 0,
-        causas_laborales_count: int = 0,
-        causas_sindicales_count: int = 0,
-        internacional_sanciones_count: int = 0,
-        pep: bool = False,
-        fuentes: List[str] | None = None,
-    ):
-        self.nombre = nombre
-        self.causas_penales_count = causas_penales_count
-        self.causas_penales_rut_match_count = causas_penales_rut_match_count
-        self.causas_penales_name_match_count = causas_penales_name_match_count
-        self.causas_civiles_count = causas_civiles_count
-        self.causas_laborales_count = causas_laborales_count
-        self.causas_sindicales_count = causas_sindicales_count
-        self.internacional_sanciones_count = internacional_sanciones_count
-        self.pep = pep
-        self.fuentes = fuentes or []
+    nombre: str
+    status: SourceStatusKind = "ok"
+    detail: str = ""
+    url_manual: str | None = None
+    checked_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    procedimientos_concursales_count: int = 0
+    causas_civiles_count: int = 0
+    causas_laborales_count: int = 0
+    causas_penales_count: int = 0
+    multas_laborales_count: int = 0
+    alertas_internas_count: int = 0
+    sii_inicio_actividades: str | None = None
+    sii_rubro: str | None = None
+    sii_tramo_ventas: str | None = None
 
 
 class SourceAdapter(ABC):
-    """Interfaz común para cada fuente de datos (SII, Poder Judicial, …)."""
+    """Interfaz común para cada fuente de datos (Boletín Concursal, notas internas, etc.)."""
 
     @abstractmethod
     def consultar(self, rut: str) -> SourceResult:
