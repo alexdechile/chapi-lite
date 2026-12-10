@@ -1,124 +1,343 @@
 :root {
-  --bg: #f6f7f9;
-  --card: #ffffff;
-  --text: #111827;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --primary: #1d4ed8;
+  /* Paleta corporativa Comerza + Estilo Igor (3D táctil / cutting mat) */
+  --brand-navy: #182260;
+  --brand-navy-deep: #101a40;
+  --brand-navy-mid: #2a3f87;
+  --brand-navy-soft: #e8ebf6;
+
+  --ig-base: hsl(33, 65%, 95%);
+  --ig-paper: hsl(45, 100%, 99%);
+  --ig-ink: hsl(228, 40%, 18%);
+  --ig-muted: hsl(228, 14%, 48%);
+  --ig-line: hsl(34, 45%, 84%);
+  --ig-orange: hsl(24, 92%, 55%);
+  --ig-orange-deep: hsl(24, 88%, 45%);
+  --ig-sky: hsl(192, 80%, 40%);
+
   --low: #15803d;
-  --medium: #b45309;
-  --high: #b91c1c;
+  --medium: #d97706;
+  --high: #dc2626;
   --unknown: #4b5563;
+
+  --shadow-sm: 0 2px 6px rgba(24, 34, 96, 0.08);
+  --shadow-md: 0 8px 20px -4px rgba(24, 34, 96, 0.16);
+  --clay: inset 2px 2px 6px rgba(255, 255, 255, 0.9), inset -3px -4px 10px rgba(24, 34, 96, 0.07);
+  --radius: 16px;
+  --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--ig-base);
+  background-image:
+    linear-gradient(hsla(34, 45%, 78%, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, hsla(34, 45%, 78%, 0.35) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ig-ink);
   line-height: 1.45;
+  padding: 4.8rem 1rem 3rem;
+  -webkit-font-smoothing: antialiased;
 }
 
-.topbar {
+/* ── Top Toolbar estilo Comerza Sync ── */
+.app-top-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 58px;
+  z-index: 9500;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  background: linear-gradient(135deg, rgba(24, 34, 96, 0.96), rgba(16, 22, 68, 0.98));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  gap: 0.85rem;
 }
 
-.brand { display: flex; gap: 10px; align-items: baseline; }
-.user-bar { font-size: 0.9rem; color: var(--muted); }
-.muted { color: var(--muted); font-size: 0.9rem; }
+.toolbar-brand-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 
-.container {
-  max-width: 860px;
-  margin: 24px auto;
-  padding: 0 16px;
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #fff;
+  user-select: none;
+}
+
+.brand-logo-img {
+  height: 28px;
+  width: auto;
+  display: block;
+  mix-blend-mode: screen;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.brand-module-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.btn-toolbar {
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: var(--transition);
+}
+
+.btn-toolbar:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: var(--ig-orange);
+}
+
+.user-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+}
+
+.user-pill:empty { display: none; }
+
+/* ── Contenedor principal y Cards estilo Igor ── */
+.app-container {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.app-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 20px;
-  margin-bottom: 16px;
+  background: var(--ig-paper);
+  border: 1.5px solid var(--ig-line);
+  border-radius: var(--radius);
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow-md), var(--clay);
+}
+
+.auth-card {
+  max-width: 460px;
+  margin: 3rem auto;
+  text-align: center;
+  padding: 2rem 1.75rem;
+}
+
+.auth-icon {
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  color: var(--brand-navy);
+  letter-spacing: -0.02em;
+}
+
+h2 { font-size: 1.2rem; font-weight: 800; }
+h3 { font-size: 1rem; font-weight: 700; }
+
+.kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ig-orange-deep);
+  margin-bottom: 0.2rem;
+}
+
+.muted {
+  color: var(--ig-muted);
+  font-size: 0.88rem;
+  margin: 0.2rem 0 0;
 }
 
 .hidden { display: none !important; }
 
+/* ── Formularios ── */
 .grid-form {
   display: grid;
   grid-template-columns: 1fr 2fr;
-  gap: 12px;
+  gap: 0.9rem;
 }
 
 .grid-form label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--brand-navy);
 }
 
 input, select {
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 0.95rem;
+  font-family: inherit;
+  padding: 0.62rem 0.78rem;
+  border: 1.5px solid var(--ig-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ig-ink);
+  font-size: 0.94rem;
+  transition: var(--transition);
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--brand-navy-mid);
+  box-shadow: 0 0 0 3px rgba(24, 34, 96, 0.14);
 }
 
 .actions {
   grid-column: 1 / -1;
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.2rem;
 }
 
+/* ── Botones táctiles Comerza ── */
 .btn {
-  display: inline-block;
-  padding: 9px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 11px;
+  border: 1.5px solid var(--ig-line);
+  background: #fff;
+  color: var(--brand-navy);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
   cursor: pointer;
   text-decoration: none;
-  font-size: 0.92rem;
+  box-shadow: 0 3px 0 rgba(24, 34, 96, 0.12);
+  transition: var(--transition);
 }
 
-.btn.primary {
-  background: var(--primary);
-  border-color: var(--primary);
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(24, 34, 96, 0.16);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 2px rgba(24, 34, 96, 0.12);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--brand-navy), var(--brand-navy-mid));
+  border-color: var(--brand-navy-deep);
   color: #fff;
+  box-shadow: 0 3px 0 var(--brand-navy-deep);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--brand-navy-mid), var(--brand-navy));
+}
+
+.btn-secondary {
+  background: var(--brand-navy-soft);
+  border-color: #cfd6ec;
+  color: var(--brand-navy);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--ig-orange), var(--ig-orange-deep));
+  border-color: hsl(24, 88%, 38%);
+  color: #fff;
+  box-shadow: 0 3px 0 hsl(24, 88%, 35%);
 }
 
 .error {
   color: var(--high);
-  margin-top: 10px;
-  font-weight: 500;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  margin-top: 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
+/* ── Ficha de resultado ── */
 .result-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  border-bottom: 1.5px dashed var(--ig-line);
+  padding-bottom: 1rem;
 }
 
-.result-actions { display: flex; gap: 10px; align-items: center; }
+.result-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
 
 .badge {
-  padding: 5px 10px;
+  padding: 0.35rem 0.78rem;
   border-radius: 999px;
   color: #fff;
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
 }
 .badge.low { background: var(--low); }
 .badge.medium { background: var(--medium); }
@@ -128,19 +347,42 @@ input, select {
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin: 16px 0;
+  gap: 0.85rem;
+  margin: 1.1rem 0;
 }
 
 .metric-box {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
+  background: #fff;
+  border: 1.5px solid var(--ig-line);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-sm);
 }
-.metric-box strong { display: block; font-size: 1.3rem; }
 
-.block { margin-top: 18px; }
-.block h3 { margin: 0 0 8px; font-size: 1rem; }
+.metric-box strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--brand-navy);
+  margin-top: 0.15rem;
+}
+
+.block {
+  margin-top: 1.35rem;
+}
+
+.block h3 {
+  margin-bottom: 0.65rem;
+}
+
+.alert-block {
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+.alert-block h3 { color: var(--high); }
 
 .sources-list, .notes-list, .recent-list {
   list-style: none;
@@ -148,29 +390,59 @@ input, select {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.55rem;
 }
 
 .sources-list li, .notes-list li, .recent-list li {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 0.9rem;
+  background: #fff;
+  border: 1.5px solid var(--ig-line);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
+  transition: var(--transition);
+}
+
+.recent-list li:hover {
+  border-color: var(--brand-navy-mid);
+  background: var(--brand-navy-soft);
+  transform: translateX(2px);
+}
+
+.sources-list a {
+  color: var(--brand-navy-mid);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sources-list a:hover {
+  text-decoration: underline;
+  color: var(--ig-orange-deep);
 }
 
 .note-form {
   display: grid;
-  grid-template-columns: 180px 170px 1fr auto;
-  gap: 8px;
-  margin-top: 12px;
+  grid-template-columns: 205px 165px 1fr auto;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
+  body { padding: 4.4rem 0.7rem 2rem; }
+  .app-top-toolbar { padding: 0 0.8rem; }
+  .brand-module-pill { display: none; }
   .grid-form, .metrics, .note-form { grid-template-columns: 1fr; }
 }
 
 @media print {
-  body { background: #fff; }
+  body {
+    background: #fff;
+    background-image: none;
+    padding: 0;
+  }
   .no-print { display: none !important; }
-  .card { border: none; padding: 0; }
+  .card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
 }

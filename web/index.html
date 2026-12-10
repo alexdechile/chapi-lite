@@ -2,46 +2,63 @@
 <html lang="es-CL">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-  <title>Chap · Solvencia interna</title>
+  <meta name="theme-color" content="#182260" />
+  <title>Chap · Solvencia Comerza</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar no-print">
-    <div class="brand">
-      <strong>Chap</strong>
-      <span class="muted">Crédito y solvencia interna · Comerza</span>
+  <header class="app-top-toolbar no-print">
+    <div class="toolbar-brand-section">
+      <div class="brand-badge">
+        <img class="brand-logo-img" src="/logo-comerza.png" alt="Comerza" decoding="async" />
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <span class="brand-module-pill">Chap · Solvencia</span>
+      </div>
     </div>
-    <div id="user-bar" class="user-bar"></div>
+    <div class="toolbar-right">
+      <a class="btn-toolbar" href="https://clau.comerza.cl" title="Volver a Comerza Sync">← Clau</a>
+      <div id="user-bar" class="user-pill"></div>
+    </div>
   </header>
 
-  <main class="container">
-    <section id="auth-gate" class="card hidden">
-      <h1>Acceso interno</h1>
+  <main class="app-container">
+    <section id="auth-gate" class="card auth-card hidden">
+      <div class="auth-icon">🔐</div>
+      <h1>Acceso interno Comerza</h1>
       <p class="muted">
-        Esta herramienta usa tu misma sesión OTP de <strong>clau.comerza.cl</strong>.
+        Chap usa tu misma sesión OTP de <strong>clau.comerza.cl</strong>. Inicia sesión allí y vuelve aquí para entrar directo.
       </p>
-      <a id="login-link" class="btn primary" href="https://clau.comerza.cl">
+      <a id="login-link" class="btn btn-primary" href="https://clau.comerza.cl">
         Iniciar sesión en Comerza
       </a>
     </section>
 
-    <div id="app-content" class="hidden">
+    <div id="app-content" class="app-stack hidden">
       <section class="card no-print">
-        <h2>Evaluar cliente o proveedor</h2>
+        <div class="card-head">
+          <div>
+            <h2>Evaluar cliente o proveedor</h2>
+            <p class="muted">Validación Módulo 11 · Historial interno Comerza · Índice concursal SUPERIR</p>
+          </div>
+        </div>
         <form id="check-form" class="grid-form">
           <label>
             RUT
-            <input id="rut-input" name="rut" type="text" placeholder="12.345.678-5" required />
+            <input id="rut-input" name="rut" type="text" placeholder="12.345.678-5" autocomplete="off" required />
           </label>
           <label>
             Nombre o Razón Social
-            <input id="name-input" name="name" type="text" placeholder="Constructora Norte SpA" required />
+            <input id="name-input" name="name" type="text" placeholder="Constructora Norte SpA" autocomplete="off" required />
           </label>
           <div class="actions">
-            <button type="submit" class="btn primary">Evaluar RUT</button>
-            <button type="button" id="btn-lookup" class="btn">Ver último guardado</button>
+            <button type="submit" class="btn btn-primary">⚡ Evaluar RUT</button>
+            <button type="button" id="btn-lookup" class="btn btn-secondary">📄 Ver último guardado</button>
           </div>
         </form>
         <p id="form-error" class="error hidden"></p>
@@ -50,24 +67,25 @@
       <section id="result-card" class="card hidden">
         <div class="result-header">
           <div>
+            <span class="kicker">Ficha interna de crédito y solvencia</span>
             <h2 id="res-name"></h2>
             <p class="muted" id="res-meta"></p>
           </div>
           <div class="result-actions">
             <span id="res-badge" class="badge"></span>
-            <button type="button" id="btn-print" class="btn no-print">Imprimir / PDF</button>
+            <button type="button" id="btn-print" class="btn btn-secondary no-print">🖨️ Imprimir / PDF</button>
           </div>
         </div>
 
         <div class="metrics" id="res-metrics"></div>
 
-        <div id="res-concursales" class="block hidden">
-          <h3>Procedimientos concursales detectados</h3>
-          <ul id="res-concursales-list"></ul>
+        <div id="res-concursales" class="block alert-block hidden">
+          <h3>⚠️ Procedimientos concursales detectados</h3>
+          <ul id="res-concursales-list" class="sources-list"></ul>
         </div>
 
         <div class="block">
-          <h3>Estado de fuentes y enlaces directos</h3>
+          <h3>Estado de fuentes y verificación manual</h3>
           <ul id="res-sources" class="sources-list"></ul>
         </div>
 
@@ -77,20 +95,23 @@
 
           <form id="note-form" class="note-form no-print">
             <select id="note-tipo" name="tipo">
-              <option value="nota">Nota general</option>
-              <option value="pago_ok">Pago OK</option>
-              <option value="atraso">Atraso (alerta)</option>
-              <option value="cheque_protestado">Cheque protestado (alerta)</option>
+              <option value="nota">📝 Nota general</option>
+              <option value="pago_ok">✅ Pago OK</option>
+              <option value="atraso">🟠 Atraso (alerta)</option>
+              <option value="cheque_protestado">🔴 Cheque protestado (alerta)</option>
             </select>
             <input id="note-monto" name="monto" type="number" min="0" placeholder="Monto CLP (opcional)" />
             <input id="note-detalle" name="detalle" type="text" placeholder="Detalle del comportamiento de pago..." required />
-            <button type="submit" class="btn">Guardar nota</button>
+            <button type="submit" class="btn btn-accent">Guardar nota</button>
           </form>
         </div>
       </section>
 
       <section class="card no-print">
-        <h3>Evaluaciones recientes</h3>
+        <div class="card-head">
+          <h3>Evaluaciones recientes</h3>
+          <span class="muted">Haz clic en un registro para abrir su ficha</span>
+        </div>
         <ul id="recent-list" class="recent-list"></ul>
       </section>
     </div>

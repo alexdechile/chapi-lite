@@ -19,6 +19,8 @@ const PUBLIC_EXACT: ReadonlySet<string> = new Set([
   "/index.html",
   "/app.js",
   "/styles.css",
+  "/logo-comerza.png",
+  "/icon.svg",
   "/robots.txt",
   "/favicon.ico",
   "/health",
