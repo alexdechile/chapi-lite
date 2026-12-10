@@ -12,10 +12,8 @@ id = "58f016cbb5354408a4b1565a42acc93c"
 preview_id = "5a3166f4699b4d6796cb883393519165"
 
 # Base de datos D1 propia para solvencia (aislada de comerza-db).
-# Crear con: npx wrangler d1 create chapi-db
-# Luego pegar el database_id real aquí y en Settings -> Functions -> D1 bindings.
 [[d1_databases]]
 binding = "DB"
 database_name = "chapi-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "3e6c2e17-646a-4ce0-80fb-73632f171160"
 migrations_dir = "migrations"
