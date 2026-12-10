@@ -1,0 +1,19 @@
+{
+  "name": "chapi-lite",
+  "version": "1.0.0",
+  "description": "Evaluador interno de crédito y solvencia para Comerza (chap.comerza.cl)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler pages dev web --compatibility-date 2024-09-23",
+    "deploy": "wrangler pages deploy web --branch main"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241230.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "wrangler": "^3.99.0"
+  }
+}

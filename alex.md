@@ -1,27 +1,23 @@
-# chapi-lite
+# chapi-lite (`chap.comerza.cl`)
 
 ## Último Realizado
-- **2026-12-09 — Reenfoque a crédito y solvencia (uso interno) + limpieza Fase 1:**
-  - Revisión en frío y verificación real de fuentes públicas chilenas:
-    - **PJUD OJV** bloquea consultas HTTP automáticas con anti-bot F5 (`window["bobcmn"]` / cookies `TS...`): quedó como enlace de verificación manual (y adaptador desactivado por defecto con detección correcta de bloqueo).
-    - **Boletín Concursal (SUPERIR)** tiene buscador web con reCAPTCHA, pero **sí ofrece exportación diaria abierta en JSON** (`getRegistroDiarioPublicacionJson`, ~284 MB, `application/json`, sin CAPTCHA) — candidato principal para Fase 2 en SQLite local.
-  - Se sacó `MockSource` de producción (solo opt-in con `CHAPI_USE_MOCK=1`) y se eliminó `SancionesSource` (OFAC/PEP).
-  - Se agregó validador/normalizador de RUT chileno Módulo 11 ([src/utils/rut.py](src/utils/rut.py)).
-  - Se agregó trazabilidad por fuente (`fuentes[]` con estado `ok`/`manual`/`no_disponible`/`error`) y score `"unknown"` cuando ninguna fuente automática respondió `ok`.
-  - Se agregaron notas internas de crédito/proveedores (`POST /api/check/notes`, `GET /api/check/{rut}/notes`) integradas al scoring.
-  - Se corrigieron endpoints (`POST /api/check` con body JSON, `GET /api/check/{rut}` solo lectura, UUID + timestamp UTC real, `def` síncrono), sanitización de rutas de PDF, validación de `Store` y `Graph.detect_conflicts`.
-  - Se agregó suite `pytest` + CI en GitHub Actions (`.github/workflows/ci.yml`).
+- **2026-12-09 — Migración completa a Cloudflare Pages (`chap.comerza.cl`) integrado al ecosistema Comerza:**
+  - Se retiró el prototipo Python/FastAPI para mantener la app liviana y 100% serverless en Cloudflare Pages (mismo patrón que `comerza-agent`).
+  - **Auth / SSO compartido sin duplicar OTP:** `functions/_middleware.ts` valida `session:<token>` contra el mismo `COMERZA_KV` de `clau.comerza.cl` (0 escrituras a KV). En `comerza-agent` se habilitó `Domain=.comerza.cl` en la cookie `session` para SSO automático entre `clau.comerza.cl` y `chap.comerza.cl`.
+  - **Oculto a buscadores:** `web/robots.txt` (`Disallow: /`), header HTTP `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` en toda respuesta y `<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">` en `index.html`.
+  - **Base D1 propia (`chapi-db`):** migración `migrations/0001_init.sql` con `checks`, `internal_notes` y `concursal_index` (listo para sync nocturno del JSON abierto de SUPERIR vía `/api/sync/concursal` + `X-Sync-Token`).
+  - **Frontend ligero (`web/`):** buscador/evaluador por RUT (Módulo 11), ficha imprimible a PDF (`@media print`), bitácora interna de pagos/atrasos/cheques protestados y enlaces manuales a PJUD/SUPERIR/SII.
+  - **CI en GitHub Actions:** `tsc --noEmit` + `vitest run`.
 
 ## ¿Qué hace esta App?
-Herramienta **de uso interno** para evaluar **crédito a clientes y solvencia real de proveedores en Chile** a partir del RUT:
-- Valida y normaliza RUTs chilenos (Módulo 11).
-- Registra historial interno propio de comportamiento de pago (atrasos, cheques protestados, pagos OK, notas).
-- Calcula un score de riesgo (`low` / `medium` / `high` / `unknown`) con estado explícito por fuente.
-- Genera una ficha PDF interna con los indicadores y enlaces directos a portales con verificación manual (PJUD, Boletín Concursal, SII).
-- Próxima fase planificada: indexación local (SQLite) del JSON público del **Boletín Concursal (SUPERIR)** y nómina oficial del **SII**.
+Herramienta interna de Ferretería Comerza en **`chap.comerza.cl`** para evaluar **crédito a clientes y solvencia real de proveedores en Chile** a partir del RUT:
+- Comparte usuarios, roles y sesión OTP/TOTP con `clau.comerza.cl`.
+- Valida RUT chileno (Módulo 11), cruza historial interno de pago e índice local de procedimientos concursales (SUPERIR) y muestra enlaces directos a portales con CAPTCHA/anti-bot.
+- Genera ficha limpia lista para imprimir/guardar como PDF desde el navegador.
 
 ## Stack Técnico
-- **Backend / API:** Python 3.12 · FastAPI · Pydantic v2 · Uvicorn
-- **Reportes PDF:** ReportLab
-- **Persistencia MVP:** JSON local con lock (`data/store.json`, fuera de Git)
-- **Calidad / CI:** `pytest` · `httpx` · `ruff` · GitHub Actions
+- **Runtime:** Cloudflare Pages + Pages Functions (TypeScript estricto)
+- **Auth:** `COMERZA_KV` compartido con `comerza-agent` (solo lectura)
+- **Datos:** Cloudflare D1 (`chapi-db`, SQLite serverless)
+- **Frontend:** HTML + CSS + JS vanilla (sin bundler)
+- **CI:** GitHub Actions (`tsc` + `vitest`)

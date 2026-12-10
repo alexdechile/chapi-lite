@@ -1,0 +1,21 @@
+name = "chapi-lite"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "web"
+
+# Dominio personalizado: chap.comerza.cl
+# Configurar en Cloudflare Pages -> Custom domains -> chap.comerza.cl
+
+# Mismo KV de sesiones/OTP que comerza-agent (clau.comerza.cl) — solo lectura.
+[[kv_namespaces]]
+binding = "COMERZA_KV"
+id = "58f016cbb5354408a4b1565a42acc93c"
+preview_id = "5a3166f4699b4d6796cb883393519165"
+
+# Base de datos D1 propia para solvencia (aislada de comerza-db).
+# Crear con: npx wrangler d1 create chapi-db
+# Luego pegar el database_id real aquí y en Settings -> Functions -> D1 bindings.
+[[d1_databases]]
+binding = "DB"
+database_name = "chapi-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

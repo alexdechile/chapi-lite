@@ -1,0 +1,33 @@
+{
+  "checks": {
+    "22222222-2": {
+      "id": "stub",
+      "rut": "22222222-2",
+      "name": "Nombre Apellido",
+      "data": {
+        "causas_penales_count": 5,
+        "causas_penales_rut_match_count": 0,
+        "causas_penales_name_match_count": 0,
+        "causas_civiles_count": 3,
+        "causas_laborales_count": 2,
+        "causas_sindicales_count": 1,
+        "international_sanctions_count": 0,
+        "pep": false
+      },
+      "created_at": "2026-12-01T00:00:00Z",
+      "score": {
+        "value": 0.55,
+        "label": "medium"
+      },
+      "pdf_report_url": "data/reports/check_22222222-2_stub.pdf",
+      "ai_summary": ""
+    }
+  },
+  "people": {
+    "11111111-1": "Ana María Pérez Soto",
+    "11111111-2": "Juan Carlos Pérez Soto",
+    "22222222-2": "Nombre Apellido",
+    "33333333-3": "María José González",
+    "44444444-4": "Pedro Pablo Ramírez"
+  }
+}

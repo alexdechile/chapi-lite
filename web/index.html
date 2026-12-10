@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <title>Chap · Solvencia interna</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <strong>Chap</strong>
+      <span class="muted">Crédito y solvencia interna · Comerza</span>
+    </div>
+    <div id="user-bar" class="user-bar"></div>
+  </header>
+
+  <main class="container">
+    <section id="auth-gate" class="card hidden">
+      <h1>Acceso interno</h1>
+      <p class="muted">
+        Esta herramienta usa tu misma sesión OTP de <strong>clau.comerza.cl</strong>.
+      </p>
+      <a id="login-link" class="btn primary" href="https://clau.comerza.cl">
+        Iniciar sesión en Comerza
+      </a>
+    </section>
+
+    <div id="app-content" class="hidden">
+      <section class="card no-print">
+        <h2>Evaluar cliente o proveedor</h2>
+        <form id="check-form" class="grid-form">
+          <label>
+            RUT
+            <input id="rut-input" name="rut" type="text" placeholder="12.345.678-5" required />
+          </label>
+          <label>
+            Nombre o Razón Social
+            <input id="name-input" name="name" type="text" placeholder="Constructora Norte SpA" required />
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn primary">Evaluar RUT</button>
+            <button type="button" id="btn-lookup" class="btn">Ver último guardado</button>
+          </div>
+        </form>
+        <p id="form-error" class="error hidden"></p>
+      </section>
+
+      <section id="result-card" class="card hidden">
+        <div class="result-header">
+          <div>
+            <h2 id="res-name"></h2>
+            <p class="muted" id="res-meta"></p>
+          </div>
+          <div class="result-actions">
+            <span id="res-badge" class="badge"></span>
+            <button type="button" id="btn-print" class="btn no-print">Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <div class="metrics" id="res-metrics"></div>
+
+        <div id="res-concursales" class="block hidden">
+          <h3>Procedimientos concursales detectados</h3>
+          <ul id="res-concursales-list"></ul>
+        </div>
+
+        <div class="block">
+          <h3>Estado de fuentes y enlaces directos</h3>
+          <ul id="res-sources" class="sources-list"></ul>
+        </div>
+
+        <div class="block">
+          <h3>Bitácora interna de pago y crédito</h3>
+          <ul id="res-notes" class="notes-list"></ul>
+
+          <form id="note-form" class="note-form no-print">
+            <select id="note-tipo" name="tipo">
+              <option value="nota">Nota general</option>
+              <option value="pago_ok">Pago OK</option>
+              <option value="atraso">Atraso (alerta)</option>
+              <option value="cheque_protestado">Cheque protestado (alerta)</option>
+            </select>
+            <input id="note-monto" name="monto" type="number" min="0" placeholder="Monto CLP (opcional)" />
+            <input id="note-detalle" name="detalle" type="text" placeholder="Detalle del comportamiento de pago..." required />
+            <button type="submit" class="btn">Guardar nota</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card no-print">
+        <h3>Evaluaciones recientes</h3>
+        <ul id="recent-list" class="recent-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
