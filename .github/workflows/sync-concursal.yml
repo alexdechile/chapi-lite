@@ -1,0 +1,27 @@
+name: Sync Boletín Concursal (SUPERIR)
+
+on:
+  schedule:
+    # Todos los días a las 07:30 UTC (04:30 Chile)
+    - cron: "30 7 * * *"
+  workflow_dispatch:
+    inputs:
+      max_records:
+        description: "Máximo de procedimientos únicos más recientes a subir"
+        required: false
+        default: "40000"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Descargar SUPERIR y actualizar D1 chapi-db
+        env:
+          CHAPI_SYNC_TOKEN: ${{ secrets.CHAPI_SYNC_TOKEN }}
+          CHAPI_SYNC_URL: "https://chap.comerza.cl/api/sync/concursal"
+          MAX_RECORDS: ${{ github.event.inputs.max_records || '40000' }}
+        run: node scripts/sync_concursal.mjs
