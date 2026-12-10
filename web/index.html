@@ -32,88 +32,132 @@
       <div class="auth-icon">🔐</div>
       <h1>Acceso interno Comerza</h1>
       <p class="muted">
-        Chap usa tu misma sesión OTP de <strong>clau.comerza.cl</strong>. Inicia sesión allí y vuelve aquí para entrar directo.
+        Chap comparte tu sesión OTP con <strong>clau.comerza.cl</strong>. Inicia sesión allí y vuelve aquí para ingresar directo.
       </p>
       <a id="login-link" class="btn btn-primary" href="https://clau.comerza.cl">
         Iniciar sesión en Comerza
       </a>
     </section>
 
-    <div id="app-content" class="app-stack hidden">
-      <section class="card no-print">
-        <div class="card-head">
-          <div>
-            <h2>Evaluar cliente o proveedor</h2>
-            <p class="muted">Validación Módulo 11 · Historial interno Comerza · Índice concursal SUPERIR</p>
+    <div id="app-content" class="workspace hidden">
+      <!-- Columna principal -->
+      <div class="main-col">
+        <section class="card search-card no-print">
+          <div class="card-head">
+            <div>
+              <h2>Evaluación de crédito y solvencia</h2>
+              <p class="muted">RUT Módulo 11 · Historial Comerza · Índice nacional de quiebras SUPERIR</p>
+            </div>
           </div>
-        </div>
-        <form id="check-form" class="grid-form">
-          <label>
-            RUT
-            <input id="rut-input" name="rut" type="text" placeholder="12.345.678-5" autocomplete="off" required />
-          </label>
-          <label>
-            Nombre o Razón Social
-            <input id="name-input" name="name" type="text" placeholder="Constructora Norte SpA" autocomplete="off" required />
-          </label>
-          <div class="actions">
-            <button type="submit" class="btn btn-primary">⚡ Evaluar RUT</button>
-            <button type="button" id="btn-lookup" class="btn btn-secondary">📄 Ver último guardado</button>
-          </div>
-        </form>
-        <p id="form-error" class="error hidden"></p>
-      </section>
-
-      <section id="result-card" class="card hidden">
-        <div class="result-header">
-          <div>
-            <span class="kicker">Ficha interna de crédito y solvencia</span>
-            <h2 id="res-name"></h2>
-            <p class="muted" id="res-meta"></p>
-          </div>
-          <div class="result-actions">
-            <span id="res-badge" class="badge"></span>
-            <button type="button" id="btn-print" class="btn btn-secondary no-print">🖨️ Imprimir / PDF</button>
-          </div>
-        </div>
-
-        <div class="metrics" id="res-metrics"></div>
-
-        <div id="res-concursales" class="block alert-block hidden">
-          <h3>⚠️ Procedimientos concursales detectados</h3>
-          <ul id="res-concursales-list" class="sources-list"></ul>
-        </div>
-
-        <div class="block">
-          <h3>Estado de fuentes y verificación manual</h3>
-          <ul id="res-sources" class="sources-list"></ul>
-        </div>
-
-        <div class="block">
-          <h3>Bitácora interna de pago y crédito</h3>
-          <ul id="res-notes" class="notes-list"></ul>
-
-          <form id="note-form" class="note-form no-print">
-            <select id="note-tipo" name="tipo">
-              <option value="nota">📝 Nota general</option>
-              <option value="pago_ok">✅ Pago OK</option>
-              <option value="atraso">🟠 Atraso (alerta)</option>
-              <option value="cheque_protestado">🔴 Cheque protestado (alerta)</option>
-            </select>
-            <input id="note-monto" name="monto" type="number" min="0" placeholder="Monto CLP (opcional)" />
-            <input id="note-detalle" name="detalle" type="text" placeholder="Detalle del comportamiento de pago..." required />
-            <button type="submit" class="btn btn-accent">Guardar nota</button>
+          <form id="check-form" class="search-form">
+            <label class="field-rut">
+              <span>RUT</span>
+              <input id="rut-input" name="rut" type="text" placeholder="76.123.456-7" autocomplete="off" required />
+            </label>
+            <label class="field-name">
+              <span>Nombre o Razón Social</span>
+              <input id="name-input" name="name" type="text" placeholder="Constructora Norte SpA" autocomplete="off" required />
+            </label>
+            <div class="search-actions">
+              <button type="submit" class="btn btn-primary">Evaluar RUT</button>
+              <button type="button" id="btn-lookup" class="btn btn-secondary">Consultar guardado</button>
+            </div>
           </form>
-        </div>
-      </section>
+          <p id="form-error" class="error hidden"></p>
+        </section>
 
-      <section class="card no-print">
-        <div class="card-head">
-          <h3>Evaluaciones recientes</h3>
-          <span class="muted">Haz clic en un registro para abrir su ficha</span>
-        </div>
-        <ul id="recent-list" class="recent-list"></ul>
-      </section>
+        <section id="result-card" class="card dossier-card hidden">
+          <div class="result-header">
+            <div>
+              <span class="kicker">Ficha interna de riesgo</span>
+              <h2 id="res-name"></h2>
+              <p class="muted" id="res-meta"></p>
+            </div>
+            <div class="result-actions">
+              <div class="risk-summary">
+                <span id="res-badge" class="badge"></span>
+                <div class="risk-bar"><div id="res-bar-fill" class="risk-bar-fill"></div></div>
+              </div>
+              <button type="button" id="btn-print" class="btn btn-secondary no-print">Imprimir / PDF</button>
+            </div>
+          </div>
+
+          <div class="metrics" id="res-metrics"></div>
+
+          <div id="res-concursales" class="block alert-block hidden">
+            <h3>Procedimientos concursales vigentes / históricos</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Procedimiento</th>
+                    <th>Rol</th>
+                    <th>Tribunal</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="res-concursales-list"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="block">
+            <h3>Fuentes consultadas</h3>
+            <div id="res-sources" class="sources-grid"></div>
+          </div>
+
+          <div class="block">
+            <div class="block-head">
+              <h3>Bitácora interna Comerza</h3>
+              <span class="muted">Registra atrasos, cheques protestados o pagos puntuales</span>
+            </div>
+            <ul id="res-notes" class="notes-list"></ul>
+
+            <form id="note-form" class="note-form no-print">
+              <select id="note-tipo" name="tipo">
+                <option value="nota">Nota general</option>
+                <option value="pago_ok">Pago OK</option>
+                <option value="atraso">Atraso (alerta)</option>
+                <option value="cheque_protestado">Cheque protestado (alerta)</option>
+              </select>
+              <input id="note-monto" name="monto" type="number" min="0" placeholder="Monto CLP" />
+              <input id="note-detalle" name="detalle" type="text" placeholder="Detalle del comportamiento de pago..." required />
+              <button type="submit" class="btn btn-accent">Guardar nota</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <!-- Barra lateral derecha -->
+      <aside class="side-col no-print">
+        <section class="card side-card">
+          <div class="card-head compact">
+            <h3>Evaluaciones recientes</h3>
+          </div>
+          <ul id="recent-list" class="recent-list"></ul>
+        </section>
+
+        <section class="card side-card">
+          <div class="card-head compact">
+            <h3>Portales de verificación</h3>
+          </div>
+          <p class="muted side-hint">Acceso directo a portales con CAPTCHA o anti-bot.</p>
+          <div class="quick-links">
+            <a class="quick-link" href="https://oficinajudicialvirtual.pjud.cl/" target="_blank" rel="noopener noreferrer">
+              <span><strong>Poder Judicial (OJV)</strong><small>Causas civiles y laborales</small></span>
+              <span class="ext">↗</span>
+            </a>
+            <a class="quick-link" href="https://www.boletinconcursal.cl/boletin/procedimientos" target="_blank" rel="noopener noreferrer">
+              <span><strong>Boletín Concursal</strong><small>Buscador web SUPERIR</small></span>
+              <span class="ext">↗</span>
+            </a>
+            <a class="quick-link" href="https://zeus.sii.cl/cvc/stc/stc.html" target="_blank" rel="noopener noreferrer">
+              <span><strong>Situación Tributaria SII</strong><small>Inicio de actividades y giros</small></span>
+              <span class="ext">↗</span>
+            </a>
+          </div>
+        </section>
+      </aside>
     </div>
   </main>
 

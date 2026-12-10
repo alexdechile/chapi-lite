@@ -1,5 +1,34 @@
 let currentRut = null;
 
+const SOURCE_LABELS = {
+  historial_interno: "Historial interno Comerza",
+  boletin_concursal_index: "Boletín Concursal (SUPERIR)",
+  pjud_ojv: "Poder Judicial (OJV)",
+  boletin_concursal_web: "Buscador web SUPERIR",
+  sii_situacion_tributaria: "Situación Tributaria (SII)",
+};
+
+const STATUS_LABELS = {
+  ok: "Verificado",
+  manual: "Manual",
+  no_disponible: "Sin índice",
+  error: "Error",
+};
+
+const SCORE_LABELS = {
+  low: "Riesgo bajo",
+  medium: "Riesgo medio",
+  high: "Riesgo alto",
+  unknown: "Sin datos",
+};
+
+const NOTE_LABELS = {
+  pago_ok: "Pago OK",
+  atraso: "Atraso",
+  cheque_protestado: "Cheque protestado",
+  nota: "Nota",
+};
+
 async function apiFetch(url, options = {}) {
   const res = await fetch(url, {
     credentials: "include",
@@ -37,53 +66,104 @@ function setError(msg) {
 function renderCheck(check) {
   currentRut = check.rut;
   document.getElementById("result-card").classList.remove("hidden");
-  document.getElementById("res-name").textContent = `${check.name} (${check.rut})`;
+  document.getElementById("res-name").textContent = `${check.name} · ${check.rut}`;
   document.getElementById("res-meta").textContent =
-    `ID ${check.id} · Evaluado por ${check.created_by} · ${new Date(check.created_at).toLocaleString("es-CL")}`;
+    `Ficha #${check.id} · Evaluado por ${check.created_by} · ${new Date(check.created_at).toLocaleString("es-CL")}`;
 
+  const pct = Math.round((check.score.value || 0) * 100);
+  const labelText = SCORE_LABELS[check.score.label] || check.score.label;
   const badge = document.getElementById("res-badge");
   badge.className = `badge ${check.score.label}`;
-  badge.textContent = `${check.score.label} (${check.score.value})`;
+  badge.textContent = check.score.label === "unknown" ? labelText : `${labelText} · ${pct}%`;
+
+  const barFill = document.getElementById("res-bar-fill");
+  barFill.className = `risk-bar-fill ${check.score.label}`;
+  barFill.style.width = `${Math.max(pct, check.score.label === "low" ? 8 : 0)}%`;
+
+  const concCount = check.data.procedimientos_concursales_count || 0;
+  const alertCount = check.data.alertas_internas_count || 0;
+  const notesCount = check.data.notas_internas_count || 0;
 
   const metrics = document.getElementById("res-metrics");
-  metrics.innerHTML = `
-    <div class="metric-box"><span class="muted">Quiebras / Concursales</span><strong>${check.data.procedimientos_concursales_count}</strong></div>
-    <div class="metric-box"><span class="muted">Alertas internas</span><strong>${check.data.alertas_internas_count}</strong></div>
-    <div class="metric-box"><span class="muted">Notas totales</span><strong>${check.data.notas_internas_count}</strong></div>
-  `;
+  metrics.innerHTML = "";
+  const kpis = [
+    { label: "Quiebras / Concursales", value: concCount, tone: concCount > 0 ? "danger" : "ok" },
+    { label: "Alertas internas de pago", value: alertCount, tone: alertCount > 0 ? "warn" : "ok" },
+    { label: "Registros en bitácora", value: notesCount, tone: "" },
+  ];
+  for (const k of kpis) {
+    const box = document.createElement("div");
+    box.className = `metric-box ${k.tone}`.trim();
+    const lbl = document.createElement("span");
+    lbl.className = "metric-label";
+    lbl.textContent = k.label;
+    const val = document.createElement("strong");
+    val.textContent = String(k.value);
+    box.appendChild(lbl);
+    box.appendChild(val);
+    metrics.appendChild(box);
+  }
 
   const concBlock = document.getElementById("res-concursales");
-  const concList = document.getElementById("res-concursales-list");
-  concList.innerHTML = "";
+  const concTbody = document.getElementById("res-concursales-list");
+  concTbody.innerHTML = "";
   if (check.data.concursales && check.data.concursales.length > 0) {
     concBlock.classList.remove("hidden");
     for (const c of check.data.concursales) {
-      const li = document.createElement("li");
-      li.textContent = `${c.tipo_procedimiento} · Rol ${c.rol || "N/D"} · ${c.tribunal || ""} (${c.fecha_publicacion || ""})`;
-      concList.appendChild(li);
+      const tr = document.createElement("tr");
+      for (const cellText of [
+        c.tipo_procedimiento || "—",
+        c.rol || "—",
+        c.tribunal || "—",
+        c.fecha_publicacion || "—",
+      ]) {
+        const td = document.createElement("td");
+        td.textContent = cellText;
+        tr.appendChild(td);
+      }
+      concTbody.appendChild(tr);
     }
   } else {
     concBlock.classList.add("hidden");
   }
 
-  const srcList = document.getElementById("res-sources");
-  srcList.innerHTML = "";
+  const srcGrid = document.getElementById("res-sources");
+  srcGrid.innerHTML = "";
   for (const f of check.fuentes || []) {
-    const li = document.createElement("li");
-    const strong = document.createElement("strong");
-    strong.textContent = f.nombre;
-    li.appendChild(strong);
-    li.appendChild(document.createTextNode(` [${f.status}]: ${f.detail}`));
+    const tile = document.createElement("div");
+    tile.className = "source-tile";
+
+    const top = document.createElement("div");
+    top.className = "source-top";
+
+    const title = document.createElement("span");
+    title.className = "source-title";
+    title.textContent = SOURCE_LABELS[f.nombre] || f.nombre;
+
+    const pill = document.createElement("span");
+    pill.className = `status-pill ${f.status}`;
+    pill.textContent = STATUS_LABELS[f.status] || f.status;
+
+    top.appendChild(title);
+    top.appendChild(pill);
+    tile.appendChild(top);
+
+    const detail = document.createElement("div");
+    detail.className = "source-detail";
+    detail.textContent = f.detail;
+    tile.appendChild(detail);
+
     if (f.url_manual) {
-      li.appendChild(document.createTextNode(" — "));
       const a = document.createElement("a");
+      a.className = "source-link";
       a.href = f.url_manual;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.textContent = "Abrir portal";
-      li.appendChild(a);
+      a.textContent = "Abrir portal ↗";
+      tile.appendChild(a);
     }
-    srcList.appendChild(li);
+
+    srcGrid.appendChild(tile);
   }
 
   loadNotes(check.rut);
@@ -91,7 +171,7 @@ function renderCheck(check) {
 
 async function loadNotes(rut) {
   const ul = document.getElementById("res-notes");
-  ul.innerHTML = "<li class='muted'>Cargando notas...</li>";
+  ul.innerHTML = "<li class='muted'>Cargando bitácora...</li>";
   try {
     const res = await apiFetch(`/api/check/notes?rut=${encodeURIComponent(rut)}`);
     ul.innerHTML = "";
@@ -101,8 +181,33 @@ async function loadNotes(rut) {
     }
     for (const n of res.notes) {
       const li = document.createElement("li");
-      const monto = n.monto != null ? ` · $${Number(n.monto).toLocaleString("es-CL")}` : "";
-      li.textContent = `[${n.tipo}]${monto} ${n.detalle} — ${n.created_by} (${new Date(n.created_at).toLocaleDateString("es-CL")})`;
+      li.className = "note-item";
+
+      const main = document.createElement("div");
+      main.className = "note-main";
+
+      const tag = document.createElement("span");
+      tag.className = `note-tag ${n.tipo}`;
+      tag.textContent = NOTE_LABELS[n.tipo] || n.tipo;
+      main.appendChild(tag);
+
+      if (n.monto != null) {
+        const amt = document.createElement("span");
+        amt.className = "note-amount";
+        amt.textContent = `$${Number(n.monto).toLocaleString("es-CL")}`;
+        main.appendChild(amt);
+      }
+
+      const txt = document.createElement("span");
+      txt.textContent = n.detalle;
+      main.appendChild(txt);
+
+      const meta = document.createElement("span");
+      meta.className = "note-meta";
+      meta.textContent = `${n.created_by} · ${new Date(n.created_at).toLocaleDateString("es-CL")}`;
+
+      li.appendChild(main);
+      li.appendChild(meta);
       ul.appendChild(li);
     }
   } catch (err) {
@@ -121,21 +226,24 @@ async function loadRecent() {
     }
     for (const item of res.items) {
       const li = document.createElement("li");
+      li.className = "recent-item";
+
+      const info = document.createElement("div");
+      info.className = "recent-info";
       const strong = document.createElement("strong");
       strong.textContent = item.name;
-      const badge = document.createElement("span");
-      badge.className = `badge ${item.score_label}`;
-      badge.textContent = item.score_label;
-      const dateSpan = document.createElement("span");
-      dateSpan.className = "muted";
-      dateSpan.textContent = new Date(item.created_at).toLocaleString("es-CL");
+      const small = document.createElement("small");
+      small.textContent = `${item.rut} · ${new Date(item.created_at).toLocaleDateString("es-CL")}`;
+      info.appendChild(strong);
+      info.appendChild(small);
 
-      li.appendChild(strong);
-      li.appendChild(document.createTextNode(` (${item.rut}) · `));
-      li.appendChild(badge);
-      li.appendChild(document.createTextNode(" · "));
-      li.appendChild(dateSpan);
-      li.style.cursor = "pointer";
+      const dot = document.createElement("span");
+      dot.className = `dot ${item.score_label}`;
+      dot.title = SCORE_LABELS[item.score_label] || item.score_label;
+
+      li.appendChild(info);
+      li.appendChild(dot);
+
       li.addEventListener("click", async () => {
         try {
           const full = await apiFetch(`/api/check/${encodeURIComponent(item.rut)}`);
